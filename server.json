@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.cselys/websnapfix-mcp-server",
+  "name": "com.websnapfix/websnapfix",
   "title": "WebSnapFix",
   "description": "Exact pricing, quotes, sample drafts and pay-later orders for WebSnapFix small-business services.",
   "version": "1.0.0",
