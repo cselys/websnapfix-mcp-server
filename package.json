@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "express": "^4.19.2",
+    "zod": "^3.25.0"
+  },
+  "description": "Production MCP server for WebSnapFix \u2014 AI agents can list services, get exact published pricing, request quotes/sample drafts, place pay-later orders, and check order status against the real shop backend.",
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "name": "websnapfix-mcp",
+  "scripts": {
+    "start": "node src/http.mjs",
+    "stdio": "node src/stdio.mjs",
+    "test": "node --test test/pricing.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}
