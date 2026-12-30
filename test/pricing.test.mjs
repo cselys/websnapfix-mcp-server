@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { listServices, getPricing, spamFlags, writeLimited, _resetRateLimits } from '../src/tools.mjs';
+import { listServices, getPricing, spamFlags, writeLimited, _resetRateLimits, toolDefs } from '../src/tools.mjs';
 
 const { SERVICES } = createRequire(import.meta.url)('../services-data.cjs');
 
@@ -53,4 +53,20 @@ test('write rate limit: 5/hour per IP', () => {
   assert.equal(writeLimited('1.2.3.4'), true);
   assert.equal(writeLimited('5.6.7.8'), false);
   _resetRateLimits();
+});
+
+test('tool annotations: all 7 tools carry all four boolean hints', () => {
+  const defs = toolDefs();
+  assert.equal(defs.length, 7);
+  const readTools = new Set(['list_services', 'get_pricing', 'faq', 'check_order_status']);
+  for (const d of defs) {
+    assert.ok(d.annotations, d.name);
+    for (const k of ['readOnlyHint', 'destructiveHint', 'idempotentHint', 'openWorldHint']) {
+      assert.equal(typeof d.annotations[k], 'boolean', `${d.name}.${k}`);
+    }
+    assert.equal(d.annotations.readOnlyHint, readTools.has(d.name), d.name);
+    assert.equal(d.annotations.destructiveHint, false, d.name);
+    assert.equal(d.annotations.idempotentHint, true, d.name);
+    assert.equal(d.annotations.openWorldHint, false, d.name);
+  }
 });

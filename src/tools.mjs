@@ -27,7 +27,7 @@ function priceOrNull(n) { return n && n > 0 ? n : null; }
 
 export function listServices() {
   return {
-    business: 'WebSnapFix — websites, AI promo video, Google Business Profile, social content, and chatbots/automation for small businesses.',
+    business: 'WebSnapFix — websites, AI promo video, Google Business Profile, social content, AI agent connectors (MCP), and chatbots/automation for small businesses.',
     currency: 'USD',
     services: SERVICE_IDS.map((id) => {
       const s = SERVICES[id];
@@ -66,7 +66,7 @@ export function getPricing(service) {
     options: s.options.map((o) => ({ name: o, price: null, price_note: 'Priced in the final quote when scope is confirmed.' })),
     terms:
       'Pay later: no payment now. We confirm scope and final price by email first, then send a Stripe payment link; work starts after payment. ' +
-      (service === 'website' ? 'Hosting & care plan is $20/month, first month free (optional). ' : '') +
+      ((service === 'website' || service === 'mcp-adapter') ? 'Hosting & care plan is $20/month, first month free (optional). ' : '') +
       GUARDRAIL,
     order_url: `${config.shopUrl}/order/${service}`,
   };
@@ -212,10 +212,19 @@ async function createOrder(args, ip, kind) {
 
 // ---------- tool definitions ----------
 
+// MCP tool annotations (all four hints explicit; OpenAI's directory
+// rejects tools missing any). Read tools only read our own catalog/order
+// backend. Write tools create a pay-later order (never delete/overwrite)
+// and are idempotent via the dedupe key in createOrder. Everything is
+// closed-world: our own shop backend, no open web.
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+const WRITE = { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+
 export function toolDefs() {
   return [
     {
       name: 'list_services',
+      annotations: READ_ONLY,
       title: 'List WebSnapFix services',
       description:
         'List all WebSnapFix small-business services with exact published starting prices and order URLs. ' + GUARDRAIL,
@@ -224,6 +233,7 @@ export function toolDefs() {
     },
     {
       name: 'get_pricing',
+      annotations: READ_ONLY,
       title: 'Get exact pricing for a service',
       description:
         'Exact published tiers and prices for one service, plus customization options (priced in the final quote) and pay-later terms. ' + GUARDRAIL,
@@ -232,6 +242,7 @@ export function toolDefs() {
     },
     {
       name: 'faq',
+      annotations: READ_ONLY,
       title: 'WebSnapFix FAQ',
       description:
         'Curated answers about pricing, process, timeline, revisions, hosting, chatbots, DIY, and contact. ' +
@@ -241,6 +252,7 @@ export function toolDefs() {
     },
     {
       name: 'check_order_status',
+      annotations: READ_ONLY,
       title: 'Check order status',
       description:
         'Coarse status of a pay-later order. Requires the order id and the email used on the order; ' +
@@ -267,6 +279,7 @@ export function toolDefs() {
     },
     {
       name: 'request_quote',
+      annotations: WRITE,
       title: 'Request a quote (pay later)',
       description:
         'Request a quote / start a pay-later order. Creates an order in the WebSnapFix backend (status: new); ' +
@@ -280,6 +293,7 @@ export function toolDefs() {
     },
     {
       name: 'request_sample_draft',
+      annotations: WRITE,
       title: 'Request a free sample draft',
       description:
         'Request a free sample draft of a one-page website for the business, so the owner can see it before deciding. ' +
@@ -310,6 +324,7 @@ export function toolDefs() {
     },
     {
       name: 'create_pay_later_order',
+      annotations: WRITE,
       title: 'Create a pay-later order',
       description:
         'Place a pay-later order. IMPORTANT: first show the user a summary of service, tier, options, business and email, ' +

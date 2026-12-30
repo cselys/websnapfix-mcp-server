@@ -1,5 +1,7 @@
 # WebSnapFix MCP Server
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/cselys/websnapfix-mcp-server?variant=verified)](https://m8ven.ai/mcp/cselys/websnapfix-mcp-server?s=readme)
+
 A production [Model Context Protocol](https://modelcontextprotocol.io) server
 for a real small-business services company. AI agents (Claude, ChatGPT, any
 MCP client) can list services, get **exact published pricing**, request a

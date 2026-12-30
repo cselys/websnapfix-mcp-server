@@ -22,6 +22,7 @@ export function createServer(getIp = () => 'stdio') {
       title: def.title,
       description: def.description,
       inputSchema: def.inputSchema,
+      annotations: def.annotations,
     }, async (args) => {
       try {
         const result = await def.handler(args || {}, getIp());
